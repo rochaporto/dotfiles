@@ -1,0 +1,1 @@
+/usr/local/git/current/share/git-core/git-prompt.sh
