@@ -1,2 +1,4 @@
 confirm-close-surface=false
+keybind = ctrl+left=esc:b
+keybind = ctrl+right=esc:f
 quit-after-last-window-closed=true
