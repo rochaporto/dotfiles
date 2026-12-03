@@ -186,7 +186,7 @@ gaps.outer.right =      0
     alt-shift-l = ['join-with right', 'mode main']
 
 [workspace-to-monitor-force-assignment]
-    1 = 'main'
+    1 = 'secondary'
     2 = 'secondary'
     3 = 'secondary'
     4 = 'secondary'
@@ -194,4 +194,4 @@ gaps.outer.right =      0
     6 = 'secondary'
     7 = 'secondary'
     8 = 'secondary'
-    9 = 'secondary'
+    9 = 'main'
