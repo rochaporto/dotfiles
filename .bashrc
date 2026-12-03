@@ -1,6 +1,4 @@
 # ~/.bashrc: executed by bash(1) for non-login shells.
-# see /usr/share/doc/bash/examples/startup-files (in the package bash-doc)
-# for examples
 
 # If not running interactively, don't do anything
 case $- in
@@ -23,18 +21,6 @@ HISTFILESIZE=2000
 # update the values of LINES and COLUMNS.
 shopt -s checkwinsize
 
-# If set, the pattern "**" used in a pathname expansion context will
-# match all files and zero or more directories and subdirectories.
-#shopt -s globstar
-
-# make less more friendly for non-text input files, see lesspipe(1)
-[ -x /usr/bin/lesspipe ] && eval "$(SHELL=/bin/sh lesspipe)"
-
-# set variable identifying the chroot you work in (used in the prompt below)
-if [ -z "${debian_chroot:-}" ] && [ -r /etc/debian_chroot ]; then
-    debian_chroot=$(cat /etc/debian_chroot)
-fi
-
 # set a fancy prompt (non-color, unless we know we "want" color)
 case "$TERM" in
     xterm-color) color_prompt=yes;;
@@ -56,26 +42,9 @@ if [ -n "$force_color_prompt" ]; then
     fi
 fi
 
-if [ "$color_prompt" = yes ]; then
-    PS1='${debian_chroot:+($debian_chroot)}\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\$ '
-else
-    PS1='${debian_chroot:+($debian_chroot)}\u@\h:\w\$ '
-fi
-unset color_prompt force_color_prompt
-
-# If this is an xterm set the title to user@host:dir
-case "$TERM" in
-xterm*|rxvt*)
-    PS1="\[\e]0;${debian_chroot:+($debian_chroot)}\u@\h: \w\a\]$PS1"
-    ;;
-*)
-    ;;
-esac
-
 # Alias definitions.
 # You may want to put all your additions into a separate file like
 # ~/.bash_aliases, instead of adding them here directly.
-# See /usr/share/doc/bash-doc/examples in the bash-doc package.
 
 if [ -f ~/.bash_aliases ]; then
     . ~/.bash_aliases
@@ -93,27 +62,7 @@ if ! shopt -oq posix; then
 fi
 
 export NO_AT_BRIDGE=1
-export PS1='\[\e[31m\]\u\[\e[90m\]@\[\e[34m\]\h \[\e[33m\]\w\[\e[37m\]$(__git_ps1 " (%s)")\[\e[90m\]\$ \[\e[39m\]'
+#export PS1='\[\e[31m\]\u\[\e[90m\]@\[\e[34m\]\h \[\e[33m\]\w\[\e[37m\]$(__git_ps1 " (%s)")\[\e[90m\]\$ \[\e[39m\]'
+export PS1='\[\e[31m\]\u\[\e[90m\]@\[\e[34m\]\h \[\e[33m\]\w\[\e[37m\]\[\e[90m\]\$ \[\e[39m\]'
 export PATH=$PATH:~/bin
 export PROMPT_DIRTRIM=3
-export GPG_TTY=$(tty)
-if [ -z "$(pgrep gpg-agent)" ]; then
-	gpg-agent --daemon > /dev/null
-fi
-export EDITOR=vim
-
-export OS_AUTH_TYPE="v3fedkerb"
-export OS_AUTH_URL="https://keystone.cern.ch/v3"
-export OS_IDENTITY_API_VERSION="3"
-export OS_IDENTITY_PROVIDER="sssd"
-export OS_MUTUAL_AUTH="disabled"
-export OS_PROJECT_DOMAIN_ID="default"
-export OS_PROJECT_NAME="Personal rbritoda"
-export OS_PROTOCOL="kerberos"
-export OS_REGION_NAME="cern"
-export OS_VOLUME_API_VERSION="3"
-
-source /usr/share/bash-completion/bash_completion
-
-
-[[ -s "/home/ricardo/.gvm/scripts/gvm" ]] && source "/home/ricardo/.gvm/scripts/gvm"
