@@ -1,7 +1,7 @@
 [user]
-	email = ricardo.rocha@cern.ch
+	email = rocha.porto@gmail.com
 	name = Ricardo Rocha
-	signingkey = 9CCCC35F8FE9280206B514D7019C0F8D5453F6BE
+	signingkey = ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIRJ/yuSXbOwTSFH6owWXzgzKRcZnxeWc4T5lmExXjB6 rocha.porto@gmail.com
 [push]
 	default = matching
 [diff]
@@ -11,3 +11,5 @@
 	gpgsign = true
 [tag]
 	gpgsign = true
+[gpg]
+	format = ssh
