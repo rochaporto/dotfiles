@@ -388,6 +388,143 @@ __kubectl-ate_format_comp_descriptions()
     done
 }
 
+__kubectl-ate_complete_cluster_resources() {
+    # Skip if Cobra already returned completions, or if the user is typing a flag name.
+    [[ -n ${out} ]] && return 0
+    local cur_raw="${words[cword]}"
+    [[ ${cur_raw} == -* && ${cur_raw} != *=* ]] && return 0
+
+    # Walk words before the cursor to extract connection flags, -a/--atespace, verb, and noun.
+    local -a conn_flags=()
+    local atespace="" verb="" noun=""
+    local i w next
+    for ((i = 1; i < cword; i++)); do
+        w="${words[i]}"
+        next="${words[i+1]-}"
+        case "${w}" in
+            --kubeconfig=*|--context=*|--endpoint=*|--token-file=*)
+                conn_flags+=("${w}")
+                ;;
+            --kubeconfig|--context|--endpoint|--token-file)
+                if ((i + 1 < cword)); then
+                    conn_flags+=("${w}" "${next}")
+                    ((i++))
+                fi
+                ;;
+            --preview)
+                conn_flags+=("${w}")
+                ;;
+            --atespace=*)
+                atespace="${w#--atespace=}"
+                ;;
+            -a|--atespace)
+                if ((i + 1 < cword)); then
+                    atespace="${next}"
+                    ((i++))
+                fi
+                ;;
+            -f|--filename|--template|--tag|--actor|--scope|--mode|--source|-c|--container|-o|--output|-l|--selector|-n|--namespace|--sandbox-class|--worker-selector)
+                ((i + 1 < cword)) && ((i++))
+                ;;
+            -*)
+                ;;
+            *)
+                if [[ -z ${verb} ]]; then
+                    verb="${w}"
+                elif [[ -z ${noun} ]]; then
+                    noun="${w}"
+                fi
+                ;;
+        esac
+    done
+
+    local flag_target=""
+    if [[ ${cur_raw} == --*=* ]]; then
+        flag_target="${cur_raw%%=*}"
+    elif [[ ${prev} == -* && ${prev} != *=* ]]; then
+        flag_target="${prev}"
+    fi
+
+    local -a scope_flags=(-A)
+    [[ -n ${atespace} ]] && scope_flags=(-a "${atespace}")
+
+    local query="" col=1
+    case "${flag_target}" in
+        -a|--atespace)
+            query="get atespaces"
+            col=1
+            ;;
+        --template)
+            query="get actor-templates ${scope_flags[*]}"
+            [[ -n ${atespace} ]] && col=2 || col=0
+            ;;
+        --tag)
+            query="get tags ${scope_flags[*]}"
+            [[ -n ${atespace} ]] && col=2 || col=0
+            ;;
+        --actor)
+            query="get actors ${scope_flags[*]}"
+            col=2
+            ;;
+        -*)
+            # Other flags (e.g. -f, --token-file, --kubeconfig): keep default file/empty completion.
+            return 0
+            ;;
+        *)
+            case "${verb}:${noun}" in
+                get:atespace|get:atespaces|delete:atespace|delete:atespaces)
+                    query="get atespaces"
+                    col=1
+                    ;;
+                get:worker|get:workers)
+                    query="get workers"
+                    col=1
+                    ;;
+                get:actor-template|get:actor-templates|delete:actor-template|delete:actor-templates)
+                    query="get actor-templates ${scope_flags[*]}"
+                    col=2
+                    ;;
+                get:tag|get:tags|update:tag|update:tags|delete:tag|delete:tags)
+                    query="get tags ${scope_flags[*]}"
+                    col=2
+                    ;;
+                get:actor|get:actors|update:actor|update:actors|delete:actor|delete:actors|resume:actor|resume:actors|suspend:actor|suspend:actors|logs:actor|logs:actors|revert:actor|proxy:actor|create:egress-policy|create:egress-policies|get:egress-policy|get:egress-policies|update:egress-policy|update:egress-policies|delete:egress-policy|delete:egress-policies)
+                    query="get actors ${scope_flags[*]}"
+                    col=2
+                    ;;
+                *)
+                    return 0
+                    ;;
+            esac
+            ;;
+    esac
+
+    local cmd_str="${words[0]}"
+    local f
+    for f in "${conn_flags[@]}"; do
+        cmd_str+=" $(printf '%q' "${f}")"
+    done
+    cmd_str+=" ${query}"
+
+    local raw
+    if [[ $(type -t "${words[0]}") == file ]] && command -v timeout >/dev/null 2>&1; then
+        raw=$(eval "timeout 3s ${cmd_str}" 2>/dev/null) || return 0
+    else
+        raw=$(eval "${cmd_str}" 2>/dev/null) || return 0
+    fi
+
+    if ((col == 0)); then
+        out=$(awk 'NR>1 && NF>=2 {print $1 "/" $2}' <<<"${raw}")
+    else
+        out=$(awk -v c="${col}" 'NR>1 && NF>=c {print $c}' <<<"${raw}")
+    fi
+
+    if [[ -n ${out} ]]; then
+        # shellCompDirectiveNoFileComp (4): don't fall back to local filenames.
+        directive=4
+    fi
+}
+
 __start_kubectl-ate()
 {
     local cur prev words cword split
@@ -414,6 +551,7 @@ __start_kubectl-ate()
 
     local out directive
     __kubectl-ate_get_completion_results
+    __kubectl-ate_complete_cluster_resources
     __kubectl-ate_process_completion_results
 }
 
